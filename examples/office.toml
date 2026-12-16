@@ -1,0 +1,74 @@
+# A policy for an agent that handles orders, refunds and email.
+# Deny beats ask, ask beats allow. Anything not listed is asked about.
+
+default = "ask"
+redact = ["password", "api_key", "token"]
+
+[[rules]]
+tool = "get_*"
+action = "allow"
+
+[[rules]]
+tool = "send_email"
+action = "allow"
+when.to = { email_domain = ["example.com"] }
+
+[[rules]]
+tool = "issue_refund"
+action = "allow"
+when.amount = { at_most = 500 }
+
+[[rules]]
+tool = "issue_refund"
+action = "deny"
+when.amount = { above = 5000 }
+reason = "refunds above 5,000 are made by the finance team"
+
+[[rules]]
+tool = "delete_*"
+action = "deny"
+reason = "records are archived, never deleted"
+
+[[budgets]]
+tool = "issue_refund"
+sum_of = "amount"
+max_total = 1000
+
+[[budgets]]
+tool = "send_email"
+max_calls = 20
+then = "deny"
+
+# `toolgate test office.toml` runs these.
+
+[[tests]]
+tool = "get_order"
+expect = "allow"
+
+[[tests]]
+tool = "issue_refund"
+input = { order = "AX-1", amount = 499 }
+expect = "allow"
+
+[[tests]]
+tool = "issue_refund"
+input = { order = "AX-1", amount = 900 }
+expect = "ask"
+
+[[tests]]
+tool = "issue_refund"
+input = { order = "AX-1", amount = "9000" }
+expect = "deny"
+
+[[tests]]
+tool = "send_email"
+input = { to = ["ali@example.com", "someone@elsewhere.com"] }
+expect = "ask"
+
+[[tests]]
+tool = "delete_customer"
+expect = "deny"
+
+[[tests]]
+tool = "something_new"
+expect = "ask"
