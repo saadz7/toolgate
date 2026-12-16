@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "toolgate"
+version = "0.1.0"
+description = "Approval rules, budgets and a tamper-evident audit log for agent tool calls."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Mohammed Saad" }]
+keywords = ["claude", "claude-code", "agents", "ai-safety", "human-in-the-loop", "audit"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+toolgate = "toolgate.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolgate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["SIM102"]
